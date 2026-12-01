@@ -90,7 +90,7 @@ class Operations:
         return self._http.request("POST", f"/forms", query={"format": format}, body=body)
 
     def read_id_card(self, *, file: Optional[bytes] = None, filename: str = "file.pdf", fields: Optional[Dict[str, str]] = None) -> Any:
-        """A national identity card read from photos (Pakistan CNIC and NICOP). POST /id-cards"""
+        """A national identity card read from photos (Pakistan CNIC and NICOP; 100 free reads a month, then $0.10). POST /id-cards"""
         return self._http.request("POST", f"/id-cards", query=None, file=file, filename=filename, fields=fields)
 
     def list_invoices(self, *, status: Optional[Union[str, int]] = None, from_: Optional[Union[str, int]] = None, to: Optional[Union[str, int]] = None) -> Any:
@@ -122,7 +122,7 @@ class Operations:
         return self._http.request("GET", f"/passengers/status", query={"ref": ref})
 
     def read_passport(self, *, file: Optional[bytes] = None, filename: str = "file.pdf", fields: Optional[Dict[str, str]] = None) -> Any:
-        """A passport read from a photo or scan of its identity page and machine-readable zone. POST /passports"""
+        """A passport read from a photo or scan of its identity page and machine-readable zone (100 free reads a month, then $0.10). POST /passports"""
         return self._http.request("POST", f"/passports", query=None, file=file, filename=filename, fields=fields)
 
     def check_requirements(self, *, passport: Optional[Union[str, int]] = None, destination: Optional[Union[str, int]] = None, residence: Optional[Union[str, int]] = None, stay_days: Optional[Union[str, int]] = None) -> Any:
@@ -240,6 +240,18 @@ class Operations:
     def submit_and_pay(self, *, id: str, body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Any:
         """Submit and pay the government fee (requires authorize: true). POST /submissions/{id}/submit"""
         return self._http.request("POST", f"/submissions/{_q(id)}/submit", query=None, body=body, idempotency_key=idempotency_key)
+
+    def create_submission_batch(self, *, body: Dict[str, Any], idempotency_key: Optional[str] = None) -> Any:
+        """A group of up to 500 travellers in one call, each its own submission; nothing starts unless every one can be filed. POST /submissions/batches"""
+        return self._http.request("POST", f"/submissions/batches", query=None, body=body, idempotency_key=idempotency_key)
+
+    def get_submission_batch(self, *, id: str, format: Optional[Union[str, int]] = None) -> Any:
+        """The group as it stands: counts by status and one row per traveller (status, trn, pay_url, paid, next_step); ?format=csv for a spreadsheet. GET /submissions/batches/{id}"""
+        return self._http.request("GET", f"/submissions/batches/{_q(id)}", query={"format": format})
+
+    def submission_documents(self, *, visa: Optional[Union[str, int]] = None) -> Any:
+        """Which documents each visa takes: where they go in the request, required or not, formats and sizes, and when they are uploaded. GET /submissions/documents"""
+        return self._http.request("GET", f"/submissions/documents", query={"visa": visa})
 
     def create_intake(self, *, body: Dict[str, Any]) -> Any:
         """us-ds160: a hosted link where the applicant completes what you do not hold, with their passport and photo, and signs. POST /submissions/intakes"""

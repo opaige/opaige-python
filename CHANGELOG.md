@@ -2,6 +2,14 @@
 
 This library follows [semantic versioning](https://semver.org). The API is versioned by date; see the README.
 
+## 2.2.0 (2026-12-01)
+
+- `submission_documents`: which documents each visa takes (GET /submissions/documents, no key): where each goes in the request, whether it is
+  required (or when, such as on a business visit), the file types and size the government accepts, and when it is uploaded (with the
+  submission, after lodging, or at the visa centre with nothing online). Leave out `visa` for every one.
+- `create_submission_batch` and `get_submission_batch`: up to 500 travellers in one call, each its own submission; nothing starts unless every one can be filed.
+- `readPassport` and `readIdCard` say their price: 100 free reads a month, then $0.10.
+
 ## 2.1.0 (2026-11-25)
 
 - `read_passport`: a passport read from a photo or scan of its identity page and machine-readable zone (POST /passports). Clean fields:
